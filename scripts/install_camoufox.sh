@@ -16,6 +16,7 @@ else
   camoufox fetch
 fi
 
+# Something like `/Users/sam/Library/Caches/camoufox`
 echo "Retrieving installation path..."
 if [[ "$OS" == "Darwin" || "$OS" == "Linux" ]]; then
   python3 -m camoufox path

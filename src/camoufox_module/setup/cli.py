@@ -2,9 +2,10 @@ from __future__ import annotations
 import argparse
 import multiprocessing as mp
 
-from .config import Settings
-from .runner import run_all
-from .logging_config import get_logger
+from config import Settings
+from camoufox_module.setup.runner import run_all
+from logging_config import get_logger
+
 
 log = get_logger("camoform.cli")
 
@@ -22,6 +23,8 @@ def _parse_humanize(val: str):
     except ValueError:
         raise SystemExit("--humanize must be false|true|<float seconds>")
 
+# This is the only place in the whole program where one needs to change settings defaults
+# For the Settings dataclass
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="camoform",
@@ -31,8 +34,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--url", required=True, help="Target site URL to visit.")
     p.add_argument("--proxies", required=True, help="Path to proxies file (one per line).")
     p.add_argument("--emails", required=True, help="Path to emails file (csv or txt).")
-    p.add_argument("--concurrency", type=int, default=5, help="Max concurrent browsers (cap 5).")
-    p.add_argument("--headless", default="true", help="Run headless (true/false).")
+    p.add_argument("--concurrency", type=int, default=1, help="Max concurrent browsers (cap 5).")
+    p.add_argument("--headless", default="false", help="Run headless (true/false).")
     p.add_argument("--humanize", default="true", help="Humanize cursor (false|true|float seconds).")
     p.add_argument("--disable-coop", default="false", help="Disable COOP to allow iframe interactions (true/false).")
     p.add_argument("--block-images", default="false", help="Block image requests (true/false).")

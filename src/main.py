@@ -1,4 +1,4 @@
-from src.camoufox.cli import main
+from camoufox_module.setup.cli import main
 
 if __name__ == "__main__":
     main()

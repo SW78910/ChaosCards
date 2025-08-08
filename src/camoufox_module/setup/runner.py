@@ -4,10 +4,10 @@ from typing import List, Dict, Any, Tuple
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import multiprocessing as mp
 
-from src.logging_config import get_logger
-from src.loaders.proxy_loader import load_proxies
-from src.loaders.email_loader import load_emails
-from src.camoufox.setup.browser import run_one_job_sync
+from logging_config import get_logger
+from loaders.proxy_loader import load_proxies
+from loaders.email_loader import load_emails
+from camoufox_module.setup.browser import run_one_job_sync
 
 log = get_logger("camoform.runner")
 
@@ -56,13 +56,13 @@ def run_all(
     emails = load_emails(emails_path)
 
     if len(proxies) < len(emails):
-        raise ValueError(
+        raise RuntimeError(
             f"Need at least as many proxies as emails. "
             f"Got {len(proxies)} proxies for {len(emails)} emails."
         )
 
-    workers = max(1, min(int(concurrency), 5))  # hard cap at 5
-    retries = int(settings.get("retries", 1))
+    workers = max(1, min(int(concurrency), 10))  # hard cap at 10
+    retries = int(settings["retries"])
 
     # Build jobs: first N emails use first N proxies (1:1)
     assignments = list(zip(emails, proxies))
@@ -85,7 +85,19 @@ def run_all(
         # pair each job with its retry count
         futs = [ex.submit(_job_with_retries, (job, retries)) for job in jobs]
         for fut in as_completed(futs):
-            results.append(fut.result())
+            try:
+                r = fut.result()
+            except Exception as e:
+                # Catch unexpected worker crashes (not just clean error returns)
+                r = {"ok": False, "email": "", "proxy": "", "error": str(e)}
+            results.append(r)
+
+            # Central, simple logging
+            if r.get("ok"):
+                log.info("OK email=%s proxy=%s", r.get("email", ""), r.get("proxy", ""))
+            else:
+                log.error("FAIL email=%s proxy=%s err=%s",
+                          r.get("email", ""), r.get("proxy", ""), r.get("error", "unknown"))
 
     # Optional summary
     ok = sum(1 for r in results if r.get("ok"))

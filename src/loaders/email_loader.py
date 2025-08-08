@@ -8,7 +8,7 @@ import pathlib
 def load_emails(path: str) -> List[Dict[str, str]]:
     p = pathlib.Path(path)
     if not p.exists():
-        raise FileNotFoundError(f"Emails file not found: {path}")
+        raise RuntimeError(f"Emails file not found: {path}")
 
     emails: List[Dict[str, str]] = []
     with p.open("r", encoding="utf-8") as f:
@@ -18,5 +18,5 @@ def load_emails(path: str) -> List[Dict[str, str]]:
                 emails.append({"email": email})
 
     if not emails:
-        raise ValueError("No emails found in file.")
+        raise RuntimeError("No emails found in file.")
     return emails

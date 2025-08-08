@@ -3,13 +3,14 @@ import time
 from typing import Dict, Any
 from camoufox.sync_api import Camoufox
 from playwright.sync_api import Page
-from src.logging_config import get_logger
+from logging_config import get_logger
 
 log = get_logger("camoform.browser")
 
 def _new_page(browser: Camoufox, url: str, timeout_ms: int) -> Page:
     """Create a page and navigate to URL (sync)."""
     page = browser.new_page()
+    page.set_default_navigation_timeout(timeout_ms)
     page.goto(url, timeout=timeout_ms)
     page.wait_for_load_state("domcontentloaded")
     return page
@@ -26,14 +27,15 @@ def run_one_job_sync(
     run the site's form logic, and exit. Returns a small result dict.
     """
     # Pull launch/navigation options
-    headless = settings.get("headless", True)
-    humanize = settings.get("humanize", True)
-    disable_coop = settings.get("disable_coop", False)
-    block_images = settings.get("block_images", False)
-    timeout_ms = settings.get("navigation_timeout_ms", 60_000)
+    headless = settings["headless"]
+    humanize = settings["humanize"]
+    disable_coop = settings["disable_coop"]
+    block_images = settings["block_images"]
+    timeout_ms = settings["navigation_timeout_ms"]
 
     # Import here so we don't try to pickle callables across processes.
-    from .form_filler import fill_form
+    # (fixed path typo: scripts, not scipts)
+    from camoufox_module.scripts.chaos_cards import submit_chaos_form
 
     try:
         # Camoufox sync usage mirrors Playwright sync—just change the init call. :contentReference[oaicite:1]{index=1}
@@ -45,9 +47,10 @@ def run_one_job_sync(
             disable_coop=disable_coop,
             block_images=block_images,
         ) as browser:
+            # Keep worker logs minimal; parent aggregates results.
             log.info("Launched browser with proxy=%s", proxy.get("server"))
             page = _new_page(browser, url, timeout_ms)
-            fill_form(page, email_record)
+            submit_chaos_form(page, email_record)
             time.sleep(0.3)  # small delay; can be removed
             return {
                 "ok": True,
@@ -56,8 +59,7 @@ def run_one_job_sync(
             }
 
     except Exception as e:
-        log.exception("Job failed for %s on %s",
-                      email_record.get("email"), proxy.get("server"))
+        # Return a compact error—parent process will log a single line summary.
         return {
             "ok": False,
             "email": email_record.get("email", ""),
