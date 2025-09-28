@@ -1,4 +1,3 @@
-from __future__ import annotations
 import time
 from typing import List, Dict, Any, Tuple
 from concurrent.futures import ProcessPoolExecutor, as_completed

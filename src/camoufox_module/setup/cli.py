@@ -1,4 +1,3 @@
-from __future__ import annotations
 import argparse
 import multiprocessing as mp
 
@@ -34,7 +33,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--url", required=True, help="Target site URL to visit.")
     p.add_argument("--proxies", required=True, help="Path to proxies file (one per line).")
     p.add_argument("--emails", required=True, help="Path to emails file (csv or txt).")
-    p.add_argument("--concurrency", type=int, default=1, help="Max concurrent browsers (cap 5).")
+    p.add_argument("--concurrency", type=int, default=10, help="Max concurrent browsers (cap 5).")
     p.add_argument("--headless", default="false", help="Run headless (true/false).")
     p.add_argument("--humanize", default="true", help="Humanize cursor (false|true|float seconds).")
     p.add_argument("--disable-coop", default="false", help="Disable COOP to allow iframe interactions (true/false).")
@@ -45,11 +44,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main():
     # For portability, ensure spawn (Win/macOS default; fine on Linux). :contentReference[oaicite:4]{index=4}
-    try:
-        mp.set_start_method("spawn")
-    except RuntimeError:
-        # Already set by parent/runtime—ignore
-        pass
+    # try:
+    #     mp.set_start_method("spawn")
+    # except RuntimeError:
+    #     # Already set by parent/runtime—ignore
+    #     pass
 
     parser = build_parser()
     args = parser.parse_args()
