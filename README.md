@@ -1,4 +1,7 @@
 # ChaosCards
+## Overview
+Very simple bot to automate checking out on Chaos Cards. At the time of building this worked, but Camoufox (the headless browsers used) has likely changed since then so the code may not run. To add to this, the websites antibot protection will have changed. But at the time of building in early 2025 this worked. 
+
 ## Proxies 
 This script accepts oxylabs ISP/Resi proxies in the following format -
 
